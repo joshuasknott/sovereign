@@ -2,6 +2,8 @@
 
 Use your ChatGPT plan or an existing Codex CLI login to code in T3 Code.
 
+New conversations prefer GPT-6.3 Astra when the connected runtime lists it. With ChatGPT sign-in, use [Codex CLI 0.177.1 or later](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex). The account and connection determine which controls appear. Astra 6.3 does not support Ultrafast.
+
 ## Connect with ChatGPT
 
 Connect during onboarding or in **Settings → Providers**. For a remote machine,

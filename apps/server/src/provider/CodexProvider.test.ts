@@ -267,6 +267,18 @@ it("uses standard routing when the catalog has no default service tier", () => {
   ]);
 });
 
+it("prefers advertised Astra 6.3 and retains the previous default on older runtimes", () => {
+  const prior = { slug: "gpt-6-astra", name: "GPT-6 Astra", isCustom: false, capabilities: null };
+  const current = { ...prior, slug: "gpt-6.3-astra", name: "GPT-6.3 Astra" };
+  const preferred = (models: ReadonlyArray<typeof prior>) =>
+    applyPreferredCodexDefaultModel(models)
+      .filter((model) => model.isDefault)
+      .map((model) => model.slug);
+  assert.deepStrictEqual(preferred([prior, current]), [current.slug]);
+  assert.deepStrictEqual(preferred([prior, { ...current, isCustom: true }]), [prior.slug]);
+  assert.deepStrictEqual(preferred([prior]), [prior.slug]);
+});
+
 it("marks the most preferred available model as default", () => {
   const models = applyPreferredCodexDefaultModel([
     { slug: "gpt-5.6-terra", name: "GPT-5.6-Terra", isCustom: false, capabilities: null },

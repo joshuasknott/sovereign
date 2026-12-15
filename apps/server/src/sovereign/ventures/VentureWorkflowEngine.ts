@@ -58,6 +58,10 @@ export class VentureWorkflowEngine extends Context.Service<
       method: string,
       options?: SecurityBounties.ExecuteSecurityAssessmentOptions,
     ) => Effect.Effect<SecurityBounties.ExecuteSecurityAssessmentResult, SovereignDomainError>;
+    readonly runLocalVulnerableLabAssessment: (
+      ventureId: VentureId,
+    ) => Effect.Effect<SecurityBounties.RunLocalVulnerableLabResult, SovereignDomainError>;
+
     // Venture 3: Website & Software Agency
     readonly auditProspectAndQualify: (
       ventureId: VentureId,
@@ -191,6 +195,10 @@ const make = Effect.gen(function* () {
         options,
       ),
     ),
+    runLocalVulnerableLabAssessment: Effect.fn(
+      "VentureWorkflowEngine.runLocalVulnerableLabAssessment",
+    )((ventureId) => SecurityBounties.runLocalVulnerableLabAssessment(deps, ventureId)),
+
     auditProspectAndQualify: Effect.fn("VentureWorkflowEngine.auditProspectAndQualify")(
       (ventureId, prospect) => WebAgency.auditProspectAndQualify(deps, ventureId, prospect),
     ),

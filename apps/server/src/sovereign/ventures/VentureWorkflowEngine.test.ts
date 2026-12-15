@@ -192,7 +192,7 @@ describe("VentureWorkflowEngine - All 7 Ventures, Dynamic Ventures & Sandbox Iso
   );
 
   it.effect(
-    "Venture 2 (Authorised Security Bounties): enforces authorisation and target scope",
+    "Venture 2 (Authorised Security Bounties): hard-locks unauthorised testing and executes deterministic local vulnerable lab with disclosure approval gate",
     () =>
       Effect.gen(function* () {
         const orchestrator = yield* SovereignOrchestratorService.SovereignOrchestratorService;
@@ -226,6 +226,11 @@ describe("VentureWorkflowEngine - All 7 Ventures, Dynamic Ventures & Sandbox Iso
           expect(deniedDirect.code).toBe("security_unauthorised");
         }
 
+        const deniedLab = yield* engine
+          .runLocalVulnerableLabAssessment(venture.id)
+          .pipe(Effect.flip);
+        expect(deniedLab._tag).toBe("SovereignPermissionError");
+
         // Authorise 127.0.0.1 + staging.example.test with explicit future expiry.
         yield* orchestrator.updateVenture({
           ventureId: venture.id,
@@ -251,6 +256,16 @@ describe("VentureWorkflowEngine - All 7 Ventures, Dynamic Ventures & Sandbox Iso
           .executeAuthorisedSecurityAssessment(venture.id, "unauthorised.org", "passive_recon")
           .pipe(Effect.flip);
         expect(outOfScope._tag).toBe("SovereignPermissionError");
+
+        // Controlled local intentionally-vulnerable lab runs deterministically & gates disclosure.
+        const labRun = yield* engine.runLocalVulnerableLabAssessment(venture.id);
+        expect(labRun.labBaseUrl.startsWith("http://127.0.0.1:")).toBe(true);
+        expect(labRun.securityGate.outcome).toBe("allowed");
+        expect(labRun.findings.length).toBe(3);
+        expect(labRun.findings.every((finding) => finding.verifiedReproducible)).toBe(true);
+        expect(labRun.evidenceArtifact.kind).toBe("audit_bundle");
+        expect(labRun.disclosureReportArtifact.kind).toBe("security_report");
+        expect(labRun.disclosureSubmissionGate.outcome).toBe("approval_required");
       }).pipe(Effect.provide(makeTestLayer())),
   );
 
