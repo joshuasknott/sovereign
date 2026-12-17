@@ -18,7 +18,13 @@
 
 ---
 
-**Sovereign** turns a local multi-agent runtime into a governed commercial operating system. You connect the AI subscriptions, local models, or developer tools you already pay for, define ventures and natural-language commercial objectives, and let Sovereign plan, score, execute, and track work across software bounties, agencies, voice desks, digital products, micro-SaaS, and custom business models — while keeping **every external action, penny of spend, security scope, and client message behind application-enforced permissions and a GBP-default ledger**.
+Start with a venture, set an objective and choose which providers can work on it. Sovereign puts the work queue, approvals and a GBP ledger in the same workspace.
+
+| Before you begin | Where to look |
+| --- | --- |
+| Choose a provider and review billing | [Provider pool](docs/sovereign/providers-and-pool.md) |
+| Set spend limits and approval rules | [Governance and finance](docs/sovereign/governance-and-finance.md) |
+| Review recovery and emergency controls | [Operations](docs/sovereign/operations-and-reliability.md) |
 
 > **Independent project & upstream attribution:** Sovereign is an independent, unofficial project built on the MIT-licensed [T3 Code](https://github.com/pingdotgg/t3code) source code (`Copyright (c) 2026 T3 Tools Inc.`). Sovereign is **not** affiliated with, endorsed by, sponsored by, or maintained by T3 Tools, Inc. See [License & Attribution](#license-and-upstream-attribution) and [TRADEMARK.md](./TRADEMARK.md).
 
