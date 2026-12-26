@@ -421,6 +421,40 @@ describe("Sovereign Commercial OS Core", () => {
           .pipe(Effect.flip);
         expect(overCap._tag).toBe("SovereignPermissionError");
 
+        const spend = governance.assertAndGateExternalAction({
+          ventureId: devVenture.id,
+          category: "financial_expenditure",
+          title: "Purchase build minutes",
+          summary: "Within budget but requires owner approval",
+          requestedAction: "spend",
+          estimatedCostMinor: 500,
+          currency: "GBP",
+          idempotencyKey: "build-minutes-1",
+        });
+        const pending = yield* spend;
+        expect(pending.outcome).toBe("approval_required");
+        if (pending.outcome !== "approval_required") return;
+        expect(pending.approval.status).toBe("pending");
+        expect(yield* spend).toEqual(pending);
+
+        const rejected = yield* governance.decideApproval({
+          approvalId: pending.approval.id,
+          decision: "reject",
+        });
+        expect(rejected.status).toBe("rejected");
+        expect(yield* spend).toEqual({ outcome: "approval_required", approval: rejected });
+        const filter = { ventureId: devVenture.id };
+        const approvals = yield* store.listApprovals(filter);
+        expect(approvals.filter((a) => a.category === "financial_expenditure")).toEqual([rejected]);
+        expect(yield* store.listLedgerEntries(filter)).toEqual([]);
+        const executions = yield* store.listAuditEvents({
+          ...filter,
+          kind: "external_action_executed",
+        });
+        expect(executions.filter((event) => event.category === "financial_expenditure")).toEqual(
+          [],
+        );
+
         // 5. Approval workflow pauses task and resumes on owner approval.
         const gate1 = yield* governance.assertAndGateExternalAction({
           ventureId: devVenture.id,
